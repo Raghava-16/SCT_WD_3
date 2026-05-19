@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ultimate Smart Stopwatch</title>
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, sans-serif;
+    }
+
+    body{
+      height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      overflow:hidden;
+      background:linear-gradient(135deg,#07131d,#122b39,#1c4558);
+      position:relative;
+      transition:1s ease;
+    }
+
+    /* ================= PARTICLE BACKGROUND ================= */
+
+    .particles{
+      position:absolute;
+      width:100%;
+      height:100%;
+      overflow:hidden;
+      z-index:0;
+    }
+
+    .particle{
+      position:absolute;
+      bottom:-120px;
+      border-radius:50%;
+      opacity:0;
+      animation:floatUp linear infinite;
+      animation-play-state:paused;
+    }
+
+    .particle:nth-child(1){
+      width:120px;
+      height:120px;
+      left:8%;
+      background:rgba(0,229,255,0.12);
+      animation-duration:12s;
+    }
+
+    .particle:nth-child(2){
+      width:90px;
+      height:90px;
+      left:25%;
+      background:rgba(255,64,129,0.14);
+      animation-duration:18s;
+      animation-delay:2s;
+    }
+
+    .particle:nth-child(3){
+      width:150px;
+      height:150px;
+      left:48%;
+      background:rgba(0,255,128,0.14);
+      animation-duration:20s;
+      animation-delay:4s;
+    }
+
+    .particle:nth-child(4){
+      width:80px;
+      height:80px;
+      left:70%;
+      background:rgba(255,193,7,0.14);
+      animation-duration:16s;
+      animation-delay:1s;
+    }
+
+    .particle:nth-child(5){
+      width:110px;
+      height:110px;
+      left:90%;
+      background:rgba(156,39,176,0.14);
+      animation-duration:22s;
+    }
+
+    @keyframes floatUp{
+
+      from{
+        transform:translateY(0) rotate(0deg);
+        opacity:0;
+      }
+
+      20%{
+        opacity:1;
+      }
+
+      to{
+        transform:translateY(-130vh) rotate(360deg);
+        opacity:0;
+      }
+    }
+
+    /* RUNNING BACKGROUND */
+
+    .particles.running .particle{
+      animation-play-state:running;
+    }
+
+    /* ================= MAIN CONTAINER ================= */
+
+    .container{
+      width:650px;
+      padding:35px;
+      border-radius:35px;
+      text-align:center;
+
+      background:rgba(255,255,255,0.08);
+
+      border:1px solid rgba(255,255,255,0.15);
+
+      backdrop-filter:blur(20px);
+
+      box-shadow:0 10px 45px rgba(0,0,0,0.4);
+
+      position:relative;
+      z-index:2;
+      color:white;
+    }
+
+    h1{
+      font-size:48px;
+      margin-bottom:10px;
+      letter-spacing:2px;
+
+      text-shadow:
+      0 0 15px rgba(0,229,255,0.4);
+    }
+
+    .credit{
+      font-size:17px;
+      margin-bottom:28px;
+      color:#d8f7ff;
+      opacity:0.9;
+      letter-spacing:1px;
+    }
+
+    /* ================= CLOCK ================= */
+
+    .clock{
+
+      width:470px;
+      height:470px;
+
+      border-radius:50%;
+
+      margin:auto;
+
+      position:relative;
+
+      display:flex;
+      justify-content:center;
+      align-items:center;
+
+      background:rgba(255,255,255,0.06);
+
+      border:14px solid rgba(255,255,255,0.18);
+
+      box-shadow:
+      0 0 25px rgba(255,255,255,0.2),
+      inset 0 0 40px rgba(255,255,255,0.08);
+
+      overflow:hidden;
+
+      transition:0.5s;
+    }
+
+    /* CLOCK RUNNING EFFECT */
+
+    .clock.running{
+
+      animation:pulse 1.2s infinite;
+
+      box-shadow:
+      0 0 30px #00e5ff,
+      0 0 70px #00e5ff,
+      inset 0 0 40px rgba(255,255,255,0.2);
+    }
+
+    @keyframes pulse{
+
+      0%{
+        transform:scale(1);
+      }
+
+      50%{
+        transform:scale(1.04);
+      }
+
+      100%{
+        transform:scale(1);
+      }
+    }
+
+    /* ROTATING RING */
+
+    .ring{
+      position:absolute;
+
+      width:530px;
+      height:530px;
+
+      border-radius:50%;
+
+      border:4px dashed rgba(255,255,255,0.25);
+
+      animation:rotate 14s linear infinite;
+      animation-play-state:paused;
+    }
+
+    .clock.running .ring{
+      animation-play-state:running;
+    }
+
+    @keyframes rotate{
+
+      from{
+        transform:rotate(0deg);
+      }
+
+      to{
+        transform:rotate(360deg);
+      }
+    }
+
+    /* TIMER */
+
+    .time{
+
+      font-size:80px;
+      font-weight:bold;
+
+      z-index:2;
+
+      text-shadow:
+      0 0 15px white,
+      0 0 35px #00e5ff;
+
+      animation:textGlow 2s infinite alternate;
+    }
+
+    @keyframes textGlow{
+
+      from{
+        text-shadow:
+        0 0 10px white,
+        0 0 20px #00e5ff;
+      }
+
+      to{
+        text-shadow:
+        0 0 25px white,
+        0 0 45px #00e5ff;
+      }
+    }
+
+    /* CLOCK DOTS */
+
+    .dot{
+      position:absolute;
+
+      width:12px;
+      height:12px;
+
+      background:white;
+
+      border-radius:50%;
+
+      box-shadow:0 0 10px white;
+    }
+
+    .dot1{
+      top:18px;
+      left:50%;
+      transform:translateX(-50%);
+    }
+
+    .dot2{
+      bottom:18px;
+      left:50%;
+      transform:translateX(-50%);
+    }
+
+    .dot3{
+      left:18px;
+      top:50%;
+      transform:translateY(-50%);
+    }
+
+    .dot4{
+      right:18px;
+      top:50%;
+      transform:translateY(-50%);
+    }
+
+    /* ================= BUTTONS ================= */
+
+    .buttons{
+      margin-top:35px;
+
+      display:flex;
+      justify-content:center;
+      flex-wrap:wrap;
+      gap:15px;
+    }
+
+    button{
+
+      padding:15px 26px;
+
+      border:none;
+
+      border-radius:16px;
+
+      font-size:18px;
+      font-weight:bold;
+
+      cursor:pointer;
+
+      color:white;
+
+      transition:0.3s;
+    }
+
+    button:hover{
+
+      transform:translateY(-5px) scale(1.08);
+
+      box-shadow:
+      0 0 20px rgba(255,255,255,0.5),
+      0 0 40px rgba(0,229,255,0.4);
+    }
+
+    .start{
+      background:#00c853;
+    }
+
+    .pause{
+      background:#ffb300;
+      color:black;
+    }
+
+    .reset{
+      background:#ff1744;
+    }
+
+    .lap{
+      background:#2979ff;
+    }
+
+    /* ================= LAPS ================= */
+
+    .laps{
+      margin-top:30px;
+      max-height:240px;
+      overflow-y:auto;
+      padding-right:5px;
+    }
+
+    .laps li{
+
+      list-style:none;
+
+      margin:10px 0;
+      padding:15px;
+
+      border-radius:14px;
+
+      display:flex;
+      justify-content:space-between;
+
+      animation:slideIn 0.4s ease;
+
+      background:rgba(255,255,255,0.12);
+
+      transition:0.4s;
+    }
+
+    .laps li:nth-child(odd){
+      background:rgba(0,229,255,0.18);
+    }
+
+    .laps li:nth-child(even){
+      background:rgba(255,64,129,0.18);
+    }
+
+    .laps li:hover{
+      transform:scale(1.03);
+    }
+
+    @keyframes slideIn{
+
+      from{
+        opacity:0;
+        transform:translateX(40px);
+      }
+
+      to{
+        opacity:1;
+        transform:translateX(0);
+      }
+    }
+
+    .laps::-webkit-scrollbar{
+      width:5px;
+    }
+
+    .laps::-webkit-scrollbar-thumb{
+      background:white;
+      border-radius:10px;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- PARTICLE BACKGROUND -->
+
+  <div class="particles" id="particles">
+
+    <span class="particle"></span>
+    <span class="particle"></span>
+    <span class="particle"></span>
+    <span class="particle"></span>
+    <span class="particle"></span>
+
+  </div>
+
+  <!-- MAIN CONTAINER -->
+
+  <div class="container">
+
+    <h1>⏱ Smart Stopwatch</h1>
+
+    <div class="credit">
+      by J.Raghava
+    </div>
+
+    <!-- CLOCK -->
+
+    <div class="clock" id="clock">
+
+      <div class="ring"></div>
+
+      <div class="dot dot1"></div>
+      <div class="dot dot2"></div>
+      <div class="dot dot3"></div>
+      <div class="dot dot4"></div>
+
+      <div class="time" id="display">
+        00:00:00
+      </div>
+
+    </div>
+
+    <!-- BUTTONS -->
+
+    <div class="buttons">
+
+      <button class="start" onclick="startStopwatch()">
+        Start
+      </button>
+
+      <button class="pause" onclick="pauseStopwatch()">
+        Pause
+      </button>
+
+      <button class="reset" onclick="resetStopwatch()">
+        Reset
+      </button>
+
+      <button class="lap" onclick="recordLap()">
+        Lap
+      </button>
+
+    </div>
+
+    <!-- LAPS -->
+
+    <div class="laps">
+      <ul id="laps"></ul>
+    </div>
+
+  </div>
+
+  <script>
+
+    let seconds = 0;
+    let minutes = 0;
+    let hours = 0;
+
+    let timer = null;
+    let running = false;
+    let lapCounter = 1;
+
+    const display = document.getElementById("display");
+    const clock = document.getElementById("clock");
+    const laps = document.getElementById("laps");
+    const particles = document.getElementById("particles");
+
+    /* UPDATE TIMER */
+
+    function updateDisplay(){
+
+      let h = hours < 10 ? "0" + hours : hours;
+      let m = minutes < 10 ? "0" + minutes : minutes;
+      let s = seconds < 10 ? "0" + seconds : seconds;
+
+      display.innerText = `${h}:${m}:${s}`;
+    }
+
+    /* TIMER LOGIC */
+
+    function stopwatch(){
+
+      seconds++;
+
+      if(seconds === 60){
+
+        seconds = 0;
+        minutes++;
+      }
+
+      if(minutes === 60){
+
+        minutes = 0;
+        hours++;
+      }
+
+      updateDisplay();
+    }
+
+    /* START */
+
+    function startStopwatch(){
+
+      if(!running){
+
+        timer = setInterval(stopwatch,1000);
+
+        running = true;
+
+        clock.classList.add("running");
+
+        particles.classList.add("running");
+      }
+    }
+
+    /* PAUSE */
+
+    function pauseStopwatch(){
+
+      clearInterval(timer);
+
+      running = false;
+
+      clock.classList.remove("running");
+
+      particles.classList.remove("running");
+    }
+
+    /* RESET */
+
+    function resetStopwatch(){
+
+      clearInterval(timer);
+
+      seconds = 0;
+      minutes = 0;
+      hours = 0;
+
+      running = false;
+      lapCounter = 1;
+
+      updateDisplay();
+
+      laps.innerHTML = "";
+
+      clock.classList.remove("running");
+
+      particles.classList.remove("running");
+
+      /* RESET BACKGROUND */
+
+      document.body.style.background =
+      "linear-gradient(135deg,#07131d,#122b39,#1c4558)";
+    }
+
+    /* LAP FUNCTION */
+
+    function recordLap(){
+
+      if(hours === 0 && minutes === 0 && seconds === 0){
+        return;
+      }
+
+      let h = hours < 10 ? "0" + hours : hours;
+      let m = minutes < 10 ? "0" + minutes : minutes;
+      let s = seconds < 10 ? "0" + seconds : seconds;
+
+      const li = document.createElement("li");
+
+      li.innerHTML = `
+        <span>Lap ${lapCounter}</span>
+        <span>${h}:${m}:${s}</span>
+      `;
+
+      laps.prepend(li);
+
+      /* CHANGE BACKGROUND COLORS */
+
+      const backgrounds = [
+
+        "linear-gradient(135deg,#240b36,#c31432)",
+
+        "linear-gradient(135deg,#141e30,#243b55)",
+
+        "linear-gradient(135deg,#42275a,#734b6d)",
+
+        "linear-gradient(135deg,#134e5e,#71b280)",
+
+        "linear-gradient(135deg,#000428,#004e92)",
+
+        "linear-gradient(135deg,#232526,#414345)",
+
+        "linear-gradient(135deg,#3a1c71,#d76d77,#ffaf7b)"
+
+      ];
+
+      const randomBg =
+      backgrounds[Math.floor(Math.random()*backgrounds.length)];
+
+      document.body.style.background = randomBg;
+
+      /* PARTICLE COLOR CHANGE */
+
+      const particleColors = [
+
+        "rgba(0,229,255,0.14)",
+
+        "rgba(255,64,129,0.14)",
+
+        "rgba(0,255,128,0.14)",
+
+        "rgba(255,193,7,0.14)",
+
+        "rgba(156,39,176,0.14)",
+
+        "rgba(255,87,34,0.14)"
+
+      ];
+
+      const particlesList =
+      document.querySelectorAll(".particle");
+
+      particlesList.forEach((particle)=>{
+
+        const color =
+        particleColors[Math.floor(Math.random()*particleColors.length)];
+
+        particle.style.background = color;
+      });
+
+      /* CLOCK GLOW CHANGE */
+
+      const glowColors = [
+
+        "#00e5ff",
+        "#ff4081",
+        "#00ff99",
+        "#ffc107",
+        "#9c27b0",
+        "#ff5722"
+
+      ];
+
+      const glow =
+      glowColors[Math.floor(Math.random()*glowColors.length)];
+
+      clock.style.boxShadow = `
+        0 0 30px ${glow},
+        0 0 70px ${glow},
+        inset 0 0 40px rgba(255,255,255,0.2)
+      `;
+
+      display.style.textShadow = `
+        0 0 15px white,
+        0 0 35px ${glow},
+        0 0 70px ${glow}
+      `;
+
+      lapCounter++;
+    }
+
+    updateDisplay();
+
+  </script>
+
+</body>
+</html>
